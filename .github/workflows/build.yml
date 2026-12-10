@@ -1,0 +1,16 @@
+name: build
+on:
+  push:
+    branches: [fps60-air2]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: opendisplay-win
+          path: build/Release/opendisplay-win.exe
