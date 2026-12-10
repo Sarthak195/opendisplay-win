@@ -282,13 +282,12 @@ uint32_t StreamFpsLimit(const HelloMsg& hello, const char* codec, uint32_t width
     // (the raster limit is the encoder's business, not the pacer's).
     uint32_t bestFit = 0, bestAny = 0;
     bool any = false, anyFit = false;
-    const uint64_t pixels = static_cast<uint64_t>(width) * height;
     for (const VideoCapEntry& e : hello.videoCaps) {
         if (e.codec != codec)
             continue;
         uint32_t rate = e.maxFrameRate ? e.maxFrameRate : kNone;
-        if (e.maxPixelsPerSecond && pixels)
-            rate = (std::min)(rate, static_cast<uint32_t>((std::min<uint64_t>)(e.maxPixelsPerSecond / pixels, kNone)));
+        // fps60-air2: maxPixelsPerSecond ignored. The iPad Air 2 announces an untested H.264 Level 4.2
+        // budget (42 fps at 2048x1536); display rate and encoder kFps still cap the stream.
         const bool fits = (!e.maxWidth || width <= e.maxWidth) && (!e.maxHeight || height <= e.maxHeight);
         any = true;
         bestAny = (std::max)(bestAny, rate);
