@@ -352,13 +352,15 @@ struct UsbClaim {
         key = k;
         return true;
     }
-    ~UsbClaim()
+    void Release()
     {
         if (key.empty())
             return;
         std::lock_guard<std::mutex> lock(g_usbClaimMutex);
         g_usbClaims.erase(key);
+        key.clear();
     }
+    ~UsbClaim() { Release(); }
 };
 
 // Which USB iPad belongs to this sender. expectedId is the entry's Bonjour
@@ -784,6 +786,9 @@ while (!stopRequested_) {
                 } else {
                     Logf(ip, "USB usbmux dial failed, falling back to Wi-Fi %s:%u\n", ip.c_str(), port);
                     noteUsbFailure(usbDev.serial);
+                    // The Wi-Fi session runs in this attempt: free the cable,
+                    // or Back to USB never finds it (its pick skips claims).
+                    usbClaim.Release();
                 }
             }
         }
